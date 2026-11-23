@@ -1,0 +1,53 @@
+{
+  "name": "pact",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "prisma generate && next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "tsx --test tests/backend.test.ts tests/chain.test.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:migrate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/prisma/build/index.js migrate deploy",
+    "lint:tokens": "node scripts/check-tokens.mjs",
+    "idl:sync": "mkdir -p src/lib/idl && cp target/idl/pact.json src/lib/idl/pact.json && cp target/types/pact.ts src/lib/idl/pact.ts",
+    "anchor:test": "anchor test --validator legacy",
+    "smoke:neon": "node --env-file-if-exists=.env.local --env-file-if-exists=.env scripts/smoke-neon.mjs"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.0",
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.14.6",
+    "@neon/env": "^2.1.9",
+    "@prisma/client": "6.19.3",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@solana/spl-token": "0.4.14",
+    "@solana/wallet-adapter-react": "0.15.40",
+    "@solana/wallet-adapter-react-ui": "0.9.40",
+    "@solana/web3.js": "1.99.0",
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "prettier": "3.6.2",
+    "prisma": "6.19.3",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

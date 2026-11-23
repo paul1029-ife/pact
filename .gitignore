@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.env*
+!.env.example
+target/
+test-ledger/
+*.tsbuildinfo
+.DS_Store
+.neon
+.anchor/
