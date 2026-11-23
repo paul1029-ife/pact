@@ -1,0 +1,289 @@
+/*
+ * Pact design tokens — the ONLY file allowed to contain raw color, spacing,
+ * radius, type and motion values. Everything else references these variables.
+ * `npm run lint:tokens` enforces this.
+ *
+ * Layers:
+ *   1. Primitives (--p-*)     raw palette, never used directly by components
+ *   2. Semantic tokens         what components consume; re-mapped per theme
+ *   3. Tailwind @theme inline  exposes semantic tokens as Tailwind utilities
+ */
+
+:root {
+  /* ── 1. Primitives ─────────────────────────────────────────────── */
+  --p-ink-950: #07080c;
+  --p-ink-900: #0c0e14;
+  --p-ink-850: #11141c;
+  --p-ink-800: #171b25;
+  --p-ink-700: #212634;
+  --p-ink-600: #2e3446;
+  --p-ink-500: #4a5168;
+  --p-ink-400: #828aa3;
+  --p-ink-300: #a3a9bd;
+  --p-ink-200: #c9cdda;
+  --p-ink-100: #e7e9f0;
+  --p-ink-50: #f5f6fa;
+  --p-white: #ffffff;
+
+  --p-violet-300: #c4b1ff;
+  --p-violet-400: #a68aff;
+  --p-violet-500: #8b63ff;
+  --p-violet-700: #5b35c9;
+  --p-teal-300: #7ff0dc;
+  --p-teal-400: #3ddbc0;
+  --p-teal-600: #0b7366;
+  --p-amber-300: #ffd48a;
+  --p-amber-400: #f5b94a;
+  --p-amber-700: #8a5a06;
+  --p-red-300: #ffa3a3;
+  --p-red-400: #ff7a7a;
+  --p-red-700: #b3261e;
+
+  /* Alpha primitives (glass, scrims, washes) */
+  --p-glass-dark: rgb(17 20 28 / 0.72);
+  --p-glass-light: rgb(255 255 255 / 0.78);
+  --p-scrim: rgb(4 5 8 / 0.72);
+  --p-white-a04: rgb(255 255 255 / 0.04);
+  --p-white-a08: rgb(255 255 255 / 0.08);
+  --p-white-a12: rgb(255 255 255 / 0.12);
+  --p-black-a06: rgb(10 12 20 / 0.06);
+  --p-black-a10: rgb(10 12 20 / 0.1);
+  --p-violet-a14: rgb(139 99 255 / 0.14);
+  --p-violet-a24: rgb(139 99 255 / 0.24);
+  --p-teal-a14: rgb(61 219 192 / 0.14);
+  --p-amber-a14: rgb(245 185 74 / 0.14);
+  --p-red-a14: rgb(255 122 122 / 0.14);
+  --p-shadow-dark: rgb(0 0 0 / 0.5);
+  --p-shadow-light: rgb(20 24 40 / 0.12);
+
+  /* ── 2. Semantic: color (dark is the default theme) ────────────── */
+  --color-canvas: var(--p-ink-950);
+  --color-surface: var(--p-ink-900);
+  --color-raised: var(--p-ink-850);
+  --color-sunken: var(--p-ink-800);
+  --color-glass: var(--p-glass-dark);
+  --color-scrim: var(--p-scrim);
+  --color-hover: var(--p-white-a04);
+  --color-pressed: var(--p-white-a08);
+  --color-line: var(--p-ink-700);
+  --color-line-strong: var(--p-ink-600);
+  --color-line-soft: var(--p-white-a08);
+
+  --color-text: var(--p-ink-50);
+  --color-text-muted: var(--p-ink-300);
+  --color-text-subtle: var(--p-ink-400);
+  --color-text-inverse: var(--p-ink-950);
+
+  --color-primary: var(--p-ink-50);
+  --color-primary-hover: var(--p-white);
+  --color-on-primary: var(--p-ink-950);
+
+  --color-accent: var(--p-violet-400);
+  --color-accent-strong: var(--p-violet-300);
+  --color-accent-wash: var(--p-violet-a14);
+  --color-accent-2: var(--p-teal-400);
+  --color-focus: var(--p-violet-300);
+
+  --color-success: var(--p-teal-400);
+  --color-success-wash: var(--p-teal-a14);
+  --color-warning: var(--p-amber-300);
+  --color-warning-wash: var(--p-amber-a14);
+  --color-danger: var(--p-red-300);
+  --color-danger-wash: var(--p-red-a14);
+
+  --gradient-accent: linear-gradient(
+    90deg,
+    var(--p-violet-500) 0%,
+    var(--p-teal-400) 100%
+  );
+  --gradient-accent-soft: linear-gradient(
+    135deg,
+    var(--p-violet-a24) 0%,
+    var(--p-teal-a14) 100%
+  );
+  --gradient-hairline: linear-gradient(
+    90deg,
+    transparent,
+    var(--p-violet-a24),
+    var(--p-teal-a14),
+    transparent
+  );
+  --skeleton-base: var(--p-ink-800);
+  --skeleton-shine: var(--p-ink-700);
+
+  /* ── Typography ───────────────────────────────────────────────── */
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Modular scale, ratio ≈ 1.25 */
+  --text-2xs: 0.6875rem; /* 11 */
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.375rem; /* 22 */
+  --text-2xl: 1.75rem; /* 28 */
+  --text-3xl: 2.25rem; /* 36 */
+  --text-4xl: clamp(2.5rem, 6vw, 3.5rem);
+  --text-display: clamp(2.75rem, 8vw, 5.25rem);
+
+  --leading-tight: 1.05;
+  --leading-snug: 1.25;
+  --leading-normal: 1.55;
+  --tracking-display: -0.03em;
+  --tracking-heading: -0.015em;
+  --tracking-normal: 0;
+  --tracking-mono: -0.02em;
+  --tracking-brand: -0.03em;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --measure: 68ch;
+  --measure-short: 44ch;
+  --measure-narrow: 34ch;
+  --text-unit: 0.6em; /* unit labels beside amounts */
+
+  /* ── Spacing (4px base) ───────────────────────────────────────── */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0-5: 0.125rem; /* 2 */
+  --space-1: 0.25rem; /* 4 */
+  --space-1-5: 0.375rem; /* 6 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+  --space-24: 6rem; /* 96 */
+  --space-32: 8rem; /* 128 */
+
+  /* ── Sizing ───────────────────────────────────────────────────── */
+  --size-hairline: 1px;
+  --size-ring: 2px;
+  --size-icon-sm: 0.875rem;
+  --size-icon: 1.125rem;
+  --size-control-sm: 2.25rem; /* 36 */
+  --size-control: 2.75rem; /* 44 — touch target */
+  --size-control-lg: 3.25rem; /* 52 */
+  --size-avatar: 2.25rem;
+  --size-brand-mark: 1.375rem; /* matches the wordmark cap height visually */
+  --size-node: 1.75rem;
+  --size-meter: 0.375rem;
+  --size-sidebar: 15.5rem;
+  --size-topbar: 4rem;
+  --size-mobile-nav: 4.25rem;
+  --size-container: 75rem;
+  --size-content: 70rem;
+  --size-dialog: 30rem;
+  --size-toast: 24rem;
+  --size-aside: 21rem;
+  --size-amount-col: 10rem;
+  --color-on-accent: var(--p-ink-950); /* dark ink reads on both gradient ends */
+  --color-brand-a: var(--p-violet-500);
+  --color-brand-b: var(--p-teal-400);
+
+  /* ── Radii ────────────────────────────────────────────────────── */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+
+  /* ── Elevation & effects ──────────────────────────────────────── */
+  --shadow-sm: 0 1px 2px var(--p-shadow-dark);
+  --shadow-md: 0 8px 24px -8px var(--p-shadow-dark);
+  --shadow-lg: 0 24px 64px -16px var(--p-shadow-dark);
+  --blur-glass: 16px;
+  --blur-scrim: 6px;
+
+  /* ── Motion ───────────────────────────────────────────────────── */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ── Layering ─────────────────────────────────────────────────── */
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-overlay: 50;
+  --z-dialog: 60;
+  --z-toast: 70;
+
+  color-scheme: dark;
+}
+
+/* Light theme: only semantic tokens are re-mapped. */
+[data-theme="light"] {
+  --color-canvas: var(--p-ink-50);
+  --color-surface: var(--p-white);
+  --color-raised: var(--p-white);
+  --color-sunken: var(--p-ink-100);
+  --color-glass: var(--p-glass-light);
+  --color-hover: var(--p-black-a06);
+  --color-pressed: var(--p-black-a10);
+  --color-line: var(--p-ink-100);
+  --color-line-strong: var(--p-ink-200);
+  --color-line-soft: var(--p-black-a06);
+
+  --color-text: var(--p-ink-950);
+  --color-text-muted: var(--p-ink-500);
+  --color-text-subtle: var(--p-ink-500);
+  --color-text-inverse: var(--p-ink-50);
+
+  --color-primary: var(--p-ink-950);
+  --color-primary-hover: var(--p-ink-800);
+  --color-on-primary: var(--p-ink-50);
+
+  --color-accent: var(--p-violet-700);
+  --color-accent-strong: var(--p-violet-700);
+  --color-accent-2: var(--p-teal-600);
+  --color-focus: var(--p-violet-500);
+
+  --color-success: var(--p-teal-600);
+  --color-warning: var(--p-amber-700);
+  --color-danger: var(--p-red-700);
+
+  --skeleton-base: var(--p-ink-100);
+  --skeleton-shine: var(--p-ink-50);
+  --shadow-sm: 0 1px 2px var(--p-shadow-light);
+  --shadow-md: 0 8px 24px -8px var(--p-shadow-light);
+  --shadow-lg: 0 24px 64px -16px var(--p-shadow-light);
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+/* ── 3. Tailwind utilities generated from the semantic tokens ───────── */
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-raised: var(--color-raised);
+  --color-line: var(--color-line);
+  --color-text: var(--color-text);
+  --color-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+}
