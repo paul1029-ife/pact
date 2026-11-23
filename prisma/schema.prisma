@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Neon: pooled (-pooler) URL for app traffic, direct URL for migrations.
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+model AuthChallenge {
+  nonce     String   @id
+  wallet    String
+  message   String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([wallet])
+}
+
+model Session {
+  tokenHash String   @id
+  wallet    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+// Descriptive metadata only. Amounts here are committed agreement terms,
+// never the authority for the amount currently held or settled.
+model Agreement {
+  address       String       @id
+  client        String
+  freelancer    String
+  mint          String
+  metadataHash  String
+  metadata      Json
+  createdAt     DateTime     @default(now())
+  deliverables  Deliverable[]
+  observation   ChainObservation?
+
+  @@index([client, createdAt])
+  @@index([freelancer, createdAt])
+}
+
+model Deliverable {
+  id             String    @id @default(cuid())
+  agreement      Agreement @relation(fields: [agreementAddress], references: [address])
+  agreementAddress String
+  milestoneIndex Int
+  url            String
+  note           String
+  commitmentHash String
+  submittedBy    String
+  createdAt      DateTime  @default(now())
+
+  @@unique([agreementAddress, milestoneIndex, commitmentHash])
+}
+
+// A timestamped read model. API responses always fetch fresh chain state.
+model ChainObservation {
+  agreement        Agreement @relation(fields: [agreementAddress], references: [address])
+  agreementAddress String    @id
+  state            Json
+  observedAt       DateTime  @updatedAt
+}
+
+// Links a Neon Auth account (neon_auth.user.id) to a Solana wallet the user
+// proved they control with a signed wallet session. One owner per wallet.
+model AccountWallet {
+  wallet   String   @id
+  userId   String
+  linkedAt DateTime @default(now())
+
+  @@index([userId])
+}
