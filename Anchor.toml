@@ -1,0 +1,30 @@
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+pact = "Bt6vjX3KNPqeAdraBtPvwKUuSRNvTUYD1PUMHBGiTzrF"
+
+[programs.localnet]
+pact = "Bt6vjX3KNPqeAdraBtPvwKUuSRNvTUYD1PUMHBGiTzrF"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "npx tsx --test --test-concurrency=1 tests/pact.test.ts"
+
+[hooks]
+
+# Local test validator. Gossip moved off 8000 (commonly taken by Docker);
+# `anchor test --validator legacy` uses solana-test-validator from Agave.
+[test]
+startup_wait = 20000
+
+[test.validator]
+gossip_port = 8101
+dynamic_port_range = "8102-8130"
