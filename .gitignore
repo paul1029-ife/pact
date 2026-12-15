@@ -8,3 +8,6 @@ test-ledger/
 .DS_Store
 .neon
 .anchor/
+
+# Rendered demo video and recording frames
+demo-output/
