@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  annualVolatility,
+  horizonStats,
+  payoutRange,
+  pegStats,
+  quantile,
+  toDaily,
+} from "../src/lib/insights/analysis";
+
+const DAY = 86_400_000;
+const series = (prices: number[], start = Date.UTC(2026, 0, 1)) =>
+  prices.map((price, i) => ({ t: start + i * DAY, price }));
+
+test("toDaily keeps the last point per UTC day and drops bad prices", () => {
+  const d0 = Date.UTC(2026, 0, 1);
+  const out = toDaily([
+    [d0, 10],
+    [d0 + 3_600_000, 11], // same day, later point wins
+    [d0 + DAY, 0], // dropped
+    [d0 + 2 * DAY, Number.NaN], // dropped
+    [d0 + 3 * DAY, 12],
+  ]);
+  assert.deepEqual(out, [
+    { t: d0, price: 11 },
+    { t: d0 + 3 * DAY, price: 12 },
+  ]);
+});
+
+test("quantile interpolates and handles the ends", () => {
+  assert.equal(quantile([1, 2, 3, 4, 5], 0), 1);
+  assert.equal(quantile([1, 2, 3, 4, 5], 1), 5);
+  assert.equal(quantile([1, 2, 3, 4, 5], 0.5), 3);
+  assert.equal(quantile([0, 10], 0.25), 2.5);
+  assert.ok(Number.isNaN(quantile([], 0.5)));
+});
+
+test("horizonStats measures every funding→release window", () => {
+  // Price doubles then halves: windows of 1 day are +100% and -50%.
+  const h = horizonStats(series([1, 2, 1]), 1)!;
+  assert.equal(h.windows, 2);
+  assert.equal(h.worst.change, -0.5);
+  assert.equal(h.best.change, 1);
+  assert.equal(h.lossOver5, 0.5);
+  assert.equal(h.lossOver10, 0.5);
+  assert.equal(h.median, 0.25);
+});
+
+test("horizonStats skips windows across data gaps and rejects short series", () => {
+  const s = [...series([1, 1]), { t: Date.UTC(2026, 0, 10), price: 2 }];
+  const h = horizonStats(s, 1)!;
+  assert.equal(h.windows, 1, "the 1→10 Jan jump is not a 1-day window");
+  assert.equal(horizonStats(series([1, 2]), 5), null);
+  assert.equal(horizonStats(series([1, 2, 3]), 0), null);
+});
+
+test("a flat stablecoin has zero risk and a clean peg", () => {
+  const flat = series(Array(40).fill(1));
+  const h = horizonStats(flat, 30)!;
+  assert.equal(h.p5, 0);
+  assert.equal(h.lossOver5, 0);
+  const peg = pegStats(flat)!;
+  assert.equal(peg.maxDeviation, 0);
+  assert.equal(peg.daysOff, 0);
+  assert.equal(annualVolatility(flat), 0);
+});
+
+test("pegStats finds the worst depeg and counts days off peg", () => {
+  const peg = pegStats(series([1, 0.998, 0.987, 1.001, 1.006]))!;
+  assert.ok(Math.abs(peg.maxDeviation - 0.013) < 1e-12);
+  assert.equal(peg.maxDeviationAt, Date.UTC(2026, 0, 3));
+  assert.equal(peg.daysOff, 2);
+});
+
+test("payoutRange converts returns to USD at release", () => {
+  assert.deepEqual(payoutRange(1000, { p5: -0.2, median: 0, p95: 0.1 }), {
+    low: 800,
+    typical: 1000,
+    high: 1100,
+  });
+});

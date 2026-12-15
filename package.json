@@ -8,7 +8,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "tsx --test tests/backend.test.ts tests/chain.test.ts",
+    "test": "tsx --test tests/backend.test.ts tests/chain.test.ts tests/insights.test.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env node_modules/prisma/build/index.js migrate deploy",
