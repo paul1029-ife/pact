@@ -15,9 +15,9 @@ export function WorkspaceShell({
 }) {
   const path = usePathname();
   const nav = [
+    { href: "/insights", label: "Payout risk", short: "Risk", icon: TrendingDown },
     { href: demo ? "/demo" : "/dashboard", label: "Agreements", short: "Agreements", icon: LayoutGrid },
     { href: "/agreements/new", label: "New agreement", short: "New", icon: Plus },
-    { href: "/insights", label: "Payout risk", short: "Risk", icon: TrendingDown },
     {
       href: demo ? "/dashboard" : "/demo",
       label: demo ? "Live workspace" : "Sample workspace",
