@@ -1,10 +1,13 @@
 # Pact
 
-**Milestone escrow for freelancers and clients, on Solana.**
+**Payout risk analytics for Solana freelancers, with milestone escrow.**
 
-A client and a freelancer agree on scope and milestones. The client funds the
-full amount once into a program-owned vault, then releases each milestone as
-the work is approved. Remaining funds can be refunded only if both sides agree.
+Pact answers a question every freelancer paid in crypto faces: *what will this
+payment really be worth by the time it arrives?* **Payout Risk** turns a year of
+CoinGecko data into what each Solana payout token would actually have paid at
+release, as a live dashboard, a share card and an embeddable chart. Then Pact's
+escrow locks the deal in: the client funds every milestone once and releases
+each payment as the work is approved.
 
 > **Devnet only.** The program is unaudited. Never use real funds, mainnet, or
 > keys that hold value.
@@ -39,7 +42,15 @@ paid in on Solana (USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP, BONK):
 - **Wallet exposure.** Paste any Solana wallet (or use the connected one) to
   see its tracked holdings, how much is in volatile tokens, and the worst
   1-in-20 drop over the chosen project length.
-- **Raw data** at `GET /api/insights` (JSON) for embeds and checking the maths.
+- **Share card.** Every Payout Risk link unfurls on X and elsewhere as a
+  1200×630 image with the live headline and a mini range chart
+  (`/api/insights/og?days=30`).
+- **Embeddable chart for writers.** "Embed chart" gives an iframe snippet for
+  newsletters and blogs (`/embed?days=30&tokens=USDC,SOL,JUP,BONK`,
+  `&theme=light` optional). It keeps updating after publishing.
+- **Live snapshot on the home page**, so the first thing a visitor sees is the
+  data, not a sales pitch.
+- **Raw data** at `GET /api/insights` (JSON) for checking the maths.
 
 ![Payout Risk](docs/screenshots/4-payout-risk.png)
 
@@ -96,14 +107,19 @@ panel stays empty.
 - `GET /api/insights` (public JSON) and `GET /api/insights/wallet` (read-only
   mainnet balances).
 - Unit tests for the analysis (`tests/insights.test.ts`).
-- Navigation entries and a link from agreement creation to Payout Risk.
+- Share card (`/api/insights/og`, `next/og`), embeddable widget (`/embed`) and
+  embed-code button.
+- Analytics-first home page with a live Payout Risk snapshot; Payout Risk is
+  the first navigation item, and agreement creation links to it.
+- Shared headline and formatting module (`src/lib/insights/format.ts`) so the
+  page, share card and embed always say the same thing, with tests.
 
 ### Screenshots
 
 | | |
 | --- | --- |
 | ![Payout Risk](docs/screenshots/4-payout-risk.png) | ![Wallet exposure](docs/screenshots/5-wallet-exposure.png) |
-| ![Agreements workspace](docs/screenshots/2-workspace.png) | ![Agreement detail](docs/screenshots/3-agreement.png) |
+| ![Home with live snapshot](docs/screenshots/1-landing.png) | ![Share card](docs/screenshots/6-share-card.png) |
 
 | Layer | Stack |
 | --- | --- |
@@ -132,7 +148,9 @@ wallet) and the agreement form work without any configuration.
 | `/agreements/new` | Create and fund an agreement |
 | `/agreements/[address]` | Milestones, submissions, releases, refunds, close |
 | `/insights` | Payout Risk: CoinGecko analytics on Solana payout tokens |
+| `/embed` | Embeddable Payout Risk chart |
 | `/api/insights` | Payout Risk data as JSON |
+| `/api/insights/og` | Share card image |
 
 ## Toolchain
 
