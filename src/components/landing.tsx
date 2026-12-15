@@ -63,6 +63,7 @@ export default function Landing() {
         <div className="container">
           <Logo />
           <nav className="site-links" aria-label="Main">
+            <Link href="/insights">Payout risk</Link>
             <a href="#how">How it works</a>
             <a href="#fine-print">Fine print</a>
             <Link href="/demo">Sample workspace</Link>

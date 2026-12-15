@@ -10,6 +10,7 @@ import {
   Plus,
   ShieldAlert,
   Trash2,
+  TrendingDown,
 } from "lucide-react";
 import { WalletControl } from "./wallet-provider";
 import { Amount, ButtonLink, NumberTicker } from "./ui";
@@ -575,6 +576,14 @@ export function CreateAgreement() {
               {milestones.length} milestone{milestones.length === 1 ? "" : "s"}, funded together
             </span>
           </section>
+          <Link className="callout" href="/insights?days=30">
+            <TrendingDown size={18} />
+            <div>
+              <strong>Picking a payout token?</strong>
+              Escrow locks tokens, not dollars. See how each Solana token held
+              its value over past projects.
+            </div>
+          </Link>
           <p className="tiny subtle">
             Devnet only. The escrow program hasn’t had an independent audit.
             Never use real funds.

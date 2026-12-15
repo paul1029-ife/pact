@@ -184,6 +184,7 @@
   --size-toast: 24rem;
   --size-aside: 21rem;
   --size-amount-col: 10rem;
+  --size-table-min: 40rem;
   --color-on-accent: var(--p-ink-950); /* dark ink reads on both gradient ends */
   --color-brand-a: var(--p-violet-500);
   --color-brand-b: var(--p-teal-400);

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Plus, FlaskConical, Home, ShieldCheck, UserRound } from "lucide-react";
+import { LayoutGrid, Plus, FlaskConical, Home, ShieldCheck, UserRound, TrendingDown } from "lucide-react";
 import { Logo } from "./ui";
 import { ThemeToggle } from "./theme-toggle";
 import { WalletControl } from "./wallet-provider";
@@ -17,6 +17,7 @@ export function WorkspaceShell({
   const nav = [
     { href: demo ? "/demo" : "/dashboard", label: "Agreements", short: "Agreements", icon: LayoutGrid },
     { href: "/agreements/new", label: "New agreement", short: "New", icon: Plus },
+    { href: "/insights", label: "Payout risk", short: "Risk", icon: TrendingDown },
     {
       href: demo ? "/dashboard" : "/demo",
       label: demo ? "Live workspace" : "Sample workspace",
@@ -24,7 +25,9 @@ export function WorkspaceShell({
       icon: FlaskConical,
     },
   ];
-  const title = path.startsWith("/agreements/new")
+  const title = path.startsWith("/insights")
+    ? "Payout risk"
+    : path.startsWith("/agreements/new")
     ? "New agreement"
     : path.startsWith("/agreements/") || path.startsWith("/demo/agreement")
       ? "Agreement"

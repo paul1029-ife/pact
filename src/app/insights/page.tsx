@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { WorkspaceShell } from "@/components/workspace-shell";
+import { PayoutRisk } from "@/components/insights/payout-risk";
+import { ErrorState } from "@/components/ui";
+import { buildPayoutReport, type PayoutReport } from "@/lib/insights/report";
+import { HORIZONS } from "@/lib/insights/tokens";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Payout risk",
+  description:
+    "What would a Solana freelancer really have been paid? A year of CoinGecko data on USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP and BONK across 7–90 day projects.",
+};
+
+export default async function InsightsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ days?: string; amount?: string; wallet?: string }>;
+}) {
+  const { days, amount, wallet } = await searchParams;
+  const initialDays = HORIZONS.find((h) => String(h) === days) ?? 30;
+  const initialAmount = Math.min(1_000_000, Math.max(1, Number(amount) || 3000));
+  let report: PayoutReport | null = null;
+  try {
+    report = await buildPayoutReport();
+  } catch {
+    report = null;
+  }
+  return (
+    <WorkspaceShell>
+      {report && report.tokens.some((t) => !t.error) ? (
+        <PayoutRisk
+          report={report}
+          initialDays={initialDays}
+          initialAmount={initialAmount}
+          initialWallet={wallet?.slice(0, 64)}
+        />
+      ) : (
+        <section className="card">
+          <ErrorState
+            title="Market data is unavailable"
+            message="CoinGecko couldn't be reached or the rate limit was hit. Refresh in a minute."
+          />
+        </section>
+      )}
+    </WorkspaceShell>
+  );
+}
