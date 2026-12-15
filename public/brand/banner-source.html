@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:M;src:url(../../node_modules/@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#07080c;font-family:B;color:#f5f6fa;font-optical-sizing:auto}
+.bg{position:absolute;inset:0;background:
+ radial-gradient(900px 700px at 78% 40%, rgba(139,99,255,.26), transparent 60%),
+ radial-gradient(700px 500px at 95% 95%, rgba(61,219,192,.16), transparent 65%)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(1100px 800px at 30% 50%,#000 30%,transparent 75%)}
+.left{position:absolute;left:120px;top:0;bottom:0;width:780px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.brand{display:flex;align-items:center;gap:20px;font-size:64px;font-weight:600;letter-spacing:-.03em}
+.brand svg{width:64px;height:64px}
+h1{margin:0;font-size:104px;line-height:.98;font-weight:600;letter-spacing:-.035em}
+h1 span{background:linear-gradient(90deg,#a68aff,#3ddbc0);-webkit-background-clip:text;color:transparent}
+p{margin:0;font-size:32px;line-height:1.4;color:#a3a9bd;max-width:640px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{font-family:M;font-size:18px;letter-spacing:-.02em;padding:9px 15px;border-radius:999px;border:1px solid #2e3446;color:#c9cdda;background:rgba(17,20,28,.7)}
+.chip b{color:#3ddbc0;font-weight:500}
+.shot{position:absolute;left:930px;top:150px;width:1240px;border-radius:24px;border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 120px -20px rgba(0,0,0,.8),0 0 0 8px rgba(139,99,255,.08)}
+.meter{position:absolute;left:120px;right:120px;bottom:0;height:6px;background:linear-gradient(90deg,#8b63ff,#3ddbc0);opacity:.9}
+</style></head><body>
+<div class="bg"></div><div class="grid"></div>
+<img class="shot" src="../../docs/screenshots/2-workspace.png">
+<div class="left">
+ <div class="brand"><svg viewBox="5 4 22 24"><defs><linearGradient id="g" x1="5" y1="4" x2="27" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b63ff"/><stop offset="1" stop-color="#3ddbc0"/></linearGradient></defs><path d="M5 9.5C5 6.46 7.46 4 10.5 4h5v7h-5a2 2 0 0 0-2 2v10H5V9.5Z" fill="url(#g)"/><path d="M27 22.5a5.5 5.5 0 0 1-5.5 5.5h-5v-7h5a2 2 0 0 0 2-2V9H27v13.5Z" fill="url(#g)"/><rect x="12" y="13" width="8" height="6" rx="1" fill="#f5f6fa"/></svg>pact</div>
+ <h1>Good work.<br><span>Paid on Solana.</span></h1>
+ <p>Milestone escrow for freelancers and clients. Fund the work once, release it as each milestone is approved.</p>
+ <div class="chips"><span class="chip"><b>●</b> Live on Devnet</span><span class="chip">Anchor 1.2.2</span><span class="chip">SPL Token</span><span class="chip">Next.js 16</span><span class="chip">Neon</span></div>
+</div>
+<div class="meter"></div>
+</body></html>
