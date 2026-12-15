@@ -80,3 +80,30 @@ test("payoutRange converts returns to USD at release", () => {
     high: 1100,
   });
 });
+
+import { headline, pct, rowsFor, share } from "../src/lib/insights/format";
+
+test("pct signs changes and never shows −0.0%", () => {
+  assert.equal(pct(0.123), "+12.3%");
+  assert.equal(pct(-0.05), "−5.0%");
+  assert.equal(pct(-0.00004), "0.0%");
+  assert.equal(pct(-0.36, 0), "−36%");
+  assert.equal(share(0.428), "43%");
+});
+
+test("headline is written from the numbers and rows sort safest first", () => {
+  const sol = horizonStats(series([100, 90, 95, 80, 120, 100]), 1)!;
+  const usdc = horizonStats(series([1, 1, 1.001, 0.999, 1, 1]), 1)!;
+  const rows = rowsFor(
+    [
+      { symbol: "SOL", kind: "volatile" as const, horizons: { 1: sol } },
+      { symbol: "USDC", kind: "stable" as const, horizons: { 1: usdc } },
+    ],
+    1,
+  );
+  assert.deepEqual(rows.map((r) => r.token.symbol), ["USDC", "SOL"]);
+  const hl = headline(rows, 1)!;
+  assert.equal(hl.title, `Paid in SOL, ${share(sol.lossOver5)} of 1-day projects lost more than 5% before release.`);
+  assert.match(hl.body, /worst SOL payout lost −17%/);
+  assert.match(hl.body, /USDC never moved more than 0\.2%/);
+});

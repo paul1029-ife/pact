@@ -2,39 +2,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { Check, Copy, Droplets, FilePlus2, Share2, ShieldCheck, TrendingDown, Wallet } from "lucide-react";
+import { Check, Code2, Copy, Droplets, FilePlus2, Share2, ShieldCheck, TrendingDown, Wallet } from "lucide-react";
 import { Amount, Badge, EmptyState, Skeleton } from "../ui";
 import { payoutRange, type HorizonStats } from "@/lib/insights/analysis";
 import type { PayoutReport, TokenReport } from "@/lib/insights/report";
-
-/* ── Formatting ─────────────────────────────────────────────────────── */
-const usd = (n: number, digits = 0) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits });
-const compactUsd = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
-const pct = (n: number, digits = 1) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n * 100).toFixed(digits)}%`;
-const size = (n: number, digits = 1) => `${Math.abs(n * 100).toFixed(digits)}%`;
-const share = (n: number) => `${Math.round(n * 100)}%`;
-const date = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const tone = (p5: number) => (p5 < -0.1 ? "danger" : p5 < -0.02 ? "warning" : "success");
+import { compactUsd, date, headline, pct, share, tone, usd } from "@/lib/insights/format";
 
 const CG_URL = "https://www.coingecko.com?utm_source=pact&utm_medium=referral";
 const GT_URL = "https://www.geckoterminal.com/solana?utm_source=pact&utm_medium=referral";
 
 type Row = { token: TokenReport; h: HorizonStats };
-
-/* ── Headline: the shareable sentence ──────────────────────────────── */
-function headline(rows: Row[], days: number) {
-  const vol = rows.find((r) => r.token.symbol === "SOL") ?? rows.filter((r) => r.token.kind === "volatile")[0];
-  const stable = rows.find((r) => r.token.symbol === "USDC") ?? rows.filter((r) => r.token.kind === "stable")[0];
-  if (!vol || !stable) return null;
-  const v = vol.h;
-  return {
-    title: `Paid in ${vol.token.symbol}, ${share(v.lossOver5)} of ${days}-day projects lost more than 5% before release.`,
-    body: `Across ${v.windows} funding-to-release windows in the last year, the worst ${vol.token.symbol} payout lost ${pct(v.worst.change, 0)} (${date(v.worst.from)} → ${date(v.worst.to)}). The same project paid in ${stable.token.symbol} never moved more than ${size(Math.max(Math.abs(stable.h.worst.change), Math.abs(stable.h.best.change)))}.`,
-    tweet: `Freelancing on Solana? Paid in ${vol.token.symbol}, ${share(v.lossOver5)} of ${days}-day projects lost >5% of their dollar value before payday (worst: ${pct(v.worst.change, 0)}). In ${stable.token.symbol}: under ${size(Math.max(Math.abs(stable.h.worst.change), Math.abs(stable.h.best.change)))}.`,
-  };
-}
 
 export function PayoutRisk({
   report,
@@ -50,6 +27,8 @@ export function PayoutRisk({
   const [days, setDays] = useState(initialDays);
   const [amountText, setAmountText] = useState(String(initialAmount));
   const [copied, setCopied] = useState(false);
+  const [embed, setEmbed] = useState<string | null>(null);
+  const [embedCopied, setEmbedCopied] = useState(false);
   const amount = Math.min(1_000_000, Math.max(0, Number(amountText.replace(/[,$\s]/g, "")) || 0));
 
   const rows: Row[] = useMemo(
@@ -140,7 +119,46 @@ export function PayoutRisk({
             >
               {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy link"}
             </button>
+            <button
+              className="btn btn-ghost btn-sm"
+              aria-expanded={!!embed}
+              onClick={() =>
+                setEmbed((open) =>
+                  open
+                    ? null
+                    : `<iframe src="${window.location.origin}/embed?days=${days}&tokens=USDC,SOL,JUP,BONK" width="560" height="420" style="border:0" title="Solana payout risk" loading="lazy"></iframe>`,
+                )
+              }
+            >
+              <Code2 size={14} /> Embed chart
+            </button>
           </div>
+          {embed && (
+            <div className="stack-sm">
+              <label className="field">
+                <span className="field-label">Embed code</span>
+                <textarea className="textarea embed-code" readOnly value={embed} onFocus={(e) => e.currentTarget.select()} />
+                <span className="field-help">
+                  A live chart for newsletters and blogs. It keeps updating after you publish.{" "}
+                  <a className="link" href={`/embed?days=${days}`} target="_blank" rel="noopener noreferrer">
+                    Preview
+                  </a>
+                </span>
+              </label>
+              <div className="cluster">
+                <button
+                  className="btn btn-secondary btn-sm"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(embed).catch(() => undefined);
+                    setEmbedCopied(true);
+                    setTimeout(() => setEmbedCopied(false), 2000);
+                  }}
+                >
+                  {embedCopied ? <Check size={14} /> : <Copy size={14} />} {embedCopied ? "Copied" : "Copy embed code"}
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       )}
 
