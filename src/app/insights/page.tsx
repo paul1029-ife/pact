@@ -6,11 +6,24 @@ import { buildPayoutReport, type PayoutReport } from "@/lib/insights/report";
 import { HORIZONS } from "@/lib/insights/tokens";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Payout risk",
-  description:
-    "What would a Solana freelancer really have been paid? A year of CoinGecko data on USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP and BONK across 7–90 day projects.",
-};
+const DESCRIPTION =
+  "What would a Solana freelancer really have been paid? A year of CoinGecko data on USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP and BONK across 7–90 day projects.";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ days?: string }>;
+}): Promise<Metadata> {
+  const { days } = await searchParams;
+  const d = HORIZONS.find((h) => String(h) === days) ?? 30;
+  const image = { url: `/api/insights/og?days=${d}`, width: 1200, height: 630, alt: `Payout risk for ${d}-day projects` };
+  return {
+    title: "Payout risk",
+    description: DESCRIPTION,
+    openGraph: { title: "Pact Payout Risk", description: DESCRIPTION, images: [image], type: "website" },
+    twitter: { card: "summary_large_image", title: "Pact Payout Risk", description: DESCRIPTION, images: [image.url] },
+  };
+}
 
 export default async function InsightsPage({
   searchParams,

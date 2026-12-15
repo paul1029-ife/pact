@@ -5,11 +5,13 @@ import "@fontsource/dm-mono/400.css";
 import "@fontsource/dm-mono/500.css";
 import "./globals.css";
 import { Providers } from "@/components/wallet-provider";
+import { siteOrigin } from "@/lib/insights/format";
 
 export const metadata: Metadata = {
-  title: { default: "Pact — milestone escrow on Solana", template: "%s · Pact" },
+  metadataBase: new URL(siteOrigin()),
+  title: { default: "Pact — payout risk analytics for Solana freelancers", template: "%s · Pact" },
   description:
-    "Agree on the work, fund it once, and release payment milestone by milestone. Client-funded escrow for freelancers, on Solana.",
+    "What would each Solana payout token really have paid by release day? Payout risk analytics from a year of CoinGecko data, plus milestone escrow on Solana.",
 };
 export const viewport: Viewport = {
   colorScheme: "dark light",
