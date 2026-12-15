@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 — 2026-12-15: Payout Risk (CoinGecko analytics)
+
+Built during the CoinGecko × Superteam Long Tail hackathon, as a new feature
+separate from the escrow built in November.
+
+- `/insights`: Payout Risk. A year of CoinGecko daily prices for eight Solana
+  payout tokens (USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP, BONK), turned into
+  funding-to-release outcomes for 7–90 day projects, a dollar calculator,
+  stablecoin peg history, Solana DEX liquidity, and a generated, shareable
+  headline.
+- Wallet exposure check: reads a Solana mainnet wallet's SOL, SPL Token and
+  Token-2022 balances (read-only) and values them with the same data.
+- `GET /api/insights` (public JSON) and `GET /api/insights/wallet`.
+- Server-side CoinGecko client with Demo/Pro/keyless modes, caching and a
+  last-good fallback on rate limits; CoinGecko and GeckoTerminal attribution
+  next to every data view.
+- Pure, unit-tested analysis (`tests/insights.test.ts`, 7 tests).
+- Navigation entries and a link from agreement creation.
+
 ## 0.3.0 — 2026-11-24: Neon
 
 - **Neon Postgres:** Prisma now uses Neon's pooled `DATABASE_URL` for the app

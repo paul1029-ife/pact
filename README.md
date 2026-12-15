@@ -9,6 +9,102 @@ the work is approved. Remaining funds can be refunded only if both sides agree.
 > **Devnet only.** The program is unaudited. Never use real funds, mainnet, or
 > keys that hold value.
 
+## Long Tail hackathon entry: Payout Risk (built from 1 Dec 2026)
+
+**Payout Risk (`/insights`) is the new feature entered in the CoinGecko × Superteam
+Long Tail: Analytics track.** Pact's escrow (program, app, accounts) existed
+before 1 Dec; Payout Risk is a new, separate analytics feature built during the
+hackathon. Everything listed under [What was built from 1 Dec](#what-was-built-from-1-dec)
+is new.
+
+**The problem.** Crypto escrow locks a *token amount*, not a dollar amount. A
+freelancer who agrees to 3,000 USD of SOL for a 30-day project can be paid far
+less by release day. Nobody shows freelancers and clients that risk before they
+pick the payout token.
+
+**What it shows**, from a year of CoinGecko data, for eight tokens people get
+paid in on Solana (USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP, BONK):
+
+- **What arrives.** For 7, 14, 30, 60 or 90-day projects: every
+  funding-to-release window of the past year, as a range (worst 1 in 20 to
+  best 1 in 20), the typical outcome, and how often value fell more than 5%.
+  Enter the agreement value to see it in dollars.
+- **A shareable headline**, written from the numbers (for example how often SOL
+  payouts lost more than 5%, and the worst window with dates), with a Share on
+  X button and a permalink (`/insights?days=30&amount=3000`).
+- **Did the dollar stay a dollar?** Largest depeg and days more than 0.5% off
+  $1 for each stablecoin.
+- **Can you cash out on Solana?** Liquidity and 24h volume across Solana DEX
+  pools for each mint.
+- **Wallet exposure.** Paste any Solana wallet (or use the connected one) to
+  see its tracked holdings, how much is in volatile tokens, and the worst
+  1-in-20 drop over the chosen project length.
+- **Raw data** at `GET /api/insights` (JSON) for embeds and checking the maths.
+
+![Payout Risk](docs/screenshots/4-payout-risk.png)
+
+### How CoinGecko API is used
+
+| Endpoint | Used for | Cache |
+| --- | --- | --- |
+| `/coins/{id}/market_chart?days=365&interval=daily` | One year of daily USD prices per token; every window, percentile, peg and volatility figure is computed from this | 6 h |
+| `/coins/markets` | Current price, 24h change, logos | 5 min |
+| `/onchain/networks/solana/tokens/multi/{mints}` | Solana DEX liquidity and 24h volume for each mint (needs a key) | 10 min |
+
+Calls run server-side only (`src/lib/insights/coingecko.ts`); the key never
+reaches the browser. The analysis is pure and unit-tested
+(`src/lib/insights/analysis.ts`, `tests/insights.test.ts`). Every view
+attributes its data ("Data provided by CoinGecko", "On-chain data provided by
+GeckoTerminal") next to the numbers, following CoinGecko's attribution guide.
+
+### How Solana is used
+
+- **Solana tokens and mints.** The eight tokens are identified by their Solana
+  mainnet mints (taken from CoinGecko's `platforms.solana`; PYUSD and USDG are
+  Token-2022 mints).
+- **Solana on-chain market data.** DEX liquidity and volume come from
+  CoinGecko's on-chain endpoints on the `solana` network.
+- **Solana wallets.** The wallet check reads a mainnet wallet's SOL and SPL
+  Token / Token-2022 balances over RPC (`getParsedTokenAccountsByOwner`), or
+  uses the wallet connected through the Solana Wallet Adapter.
+- **Solana program.** Payout Risk feeds Pact's escrow: the agreement-creation
+  page links to it at the moment you choose the payout token, and the escrow
+  itself is an Anchor program on Devnet (see below).
+
+### Run Payout Risk locally
+
+```sh
+npm ci
+cp .env.example .env.local    # then set COINGECKO_API_KEY (free Demo key works)
+npm run dev                   # open http://127.0.0.1:3000/insights
+```
+
+Only `COINGECKO_API_KEY` (and `COINGECKO_API_TIER=pro` for Analyst/Pro keys)
+is needed for `/insights`; the escrow, database and auth settings are optional
+for it. Without any key the page still runs on CoinGecko's public API, but it
+is rate-limited (tokens fill in over a few minutes) and the Solana liquidity
+panel stays empty.
+
+### What was built from 1 Dec
+
+- `/insights` page and `src/components/insights/payout-risk.tsx`: range chart,
+  dollar calculator, headline and sharing, peg and liquidity panels, wallet
+  exposure, methodology.
+- `src/lib/insights/`: CoinGecko client with caching and rate-limit fallback,
+  token list with verified Solana mints, the analysis functions and the report
+  builder.
+- `GET /api/insights` (public JSON) and `GET /api/insights/wallet` (read-only
+  mainnet balances).
+- Unit tests for the analysis (`tests/insights.test.ts`).
+- Navigation entries and a link from agreement creation to Payout Risk.
+
+### Screenshots
+
+| | |
+| --- | --- |
+| ![Payout Risk](docs/screenshots/4-payout-risk.png) | ![Wallet exposure](docs/screenshots/5-wallet-exposure.png) |
+| ![Agreements workspace](docs/screenshots/2-workspace.png) | ![Agreement detail](docs/screenshots/3-agreement.png) |
+
 | Layer | Stack |
 | --- | --- |
 | Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4 with design tokens, `@solana/wallet-adapter` (Wallet Standard) |
@@ -35,6 +131,8 @@ wallet) and the agreement form work without any configuration.
 | `/dashboard` | Your agreements and balances, read from Solana |
 | `/agreements/new` | Create and fund an agreement |
 | `/agreements/[address]` | Milestones, submissions, releases, refunds, close |
+| `/insights` | Payout Risk: CoinGecko analytics on Solana payout tokens |
+| `/api/insights` | Payout Risk data as JSON |
 
 ## Toolchain
 
