@@ -1,0 +1,17 @@
+Freelancers on Solana get paid in tokens. But a token is not a dollar. Agree to three thousand dollars of SOL for a month-long project, and what actually arrives on payday? Pact Payout Risk answers that with data.
+
+It takes a year of daily prices from the CoinGecko API, for eight tokens people get paid in on Solana. Every day becomes a project, funded that day and released thirty days later. The headline is written from the numbers. Paid in SOL, forty-three percent of thirty-day projects lost more than five percent. The worst lost forty-six percent. In USDC, the same project barely moved.
+
+Change the project length, from a one-week sprint to a three-month build. Type in your agreement value, and the results turn into dollars.
+
+Each bar is the range of outcomes, safest first. The stablecoins sit on the zero line. Jupiter, Jito staked SOL, SOL and Bonk spread across tens of percent. And the worst-window column shows USDG once slipped three and a half percent.
+
+Did the dollar stay a dollar? And can you cash out on Solana? Peg history comes from CoinGecko prices, and liquidity for each Solana mint comes from CoinGecko's on-chain DEX data.
+
+Paste any Solana wallet. Payout Risk reads its balances from Solana mainnet, prices them with CoinGecko, and shows what a bad month could cost.
+
+Every insight is built to travel. Shared links unfold on X as a live card, and writers can embed the chart in a newsletter, where it keeps updating.
+
+Once you've chosen how to get paid, Pact locks it in. A client funds every milestone into a Solana escrow program, and releases each payment as the work is approved.
+
+Pact Payout Risk. Know what you'll really be paid, before you sign. Data provided by CoinGecko.
