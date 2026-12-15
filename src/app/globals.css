@@ -2237,3 +2237,66 @@ svg {
 .methodology summary {
   cursor: pointer;
 }
+
+/* ── Embeddable widget (/embed) ───────────────────────────────────── */
+.embed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100dvh;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.embed-kicker {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+.embed-title {
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+.embed-rows li {
+  display: grid;
+  grid-template-columns: var(--space-20) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+.embed-rows .mono {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.embed-note {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+.embed-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--size-hairline) solid var(--color-line);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+.embed-code {
+  width: 100%;
+  min-height: var(--space-20);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.section-title {
+  font-size: var(--text-4xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+.escrow-section {
+  padding-block: 0;
+}
+.escrow-card .insight-title {
+  font-size: var(--text-xl);
+}
