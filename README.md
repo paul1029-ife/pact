@@ -51,6 +51,17 @@ paid in on Solana (USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP, BONK):
 - **Live snapshot on the home page**, so the first thing a visitor sees is the
   data, not a sales pitch.
 - **Raw data** at `GET /api/insights` (JSON) for checking the maths.
+- **Any Solana token, including the long tail.** Paste a mint to add it to the
+  table (`/insights?mint=…` keeps it in the link). Tokens with a CoinGecko coin
+  page use its year of history; tokens without one use the daily closes of
+  their deepest Solana pool from CoinGecko's on-chain OHLCV
+  (`GET /api/insights/token?mint=…`). Horizons longer than the token's history
+  are listed as "not enough history" rather than guessed.
+- **Escrow in dollars.** Each agreement page shows what the escrowed tokens
+  were worth at funding, what they're worth now, and the payout-risk range if
+  release takes another 7–90 days (`GET /api/insights/escrow-value`). Devnet test
+  tokens have no price, so `PAYOUT_RISK_PRICED_AS` (for example `solana`) values
+  them as a real coin, labelled as an illustration.
 
 ![Payout Risk](docs/screenshots/4-payout-risk.png)
 
@@ -61,6 +72,9 @@ paid in on Solana (USDC, USDT, PYUSD, USDG, SOL, JitoSOL, JUP, BONK):
 | `/coins/{id}/market_chart?days=365&interval=daily` | One year of daily USD prices per token; every window, percentile, peg and volatility figure is computed from this | 6 h |
 | `/coins/markets` | Current price, 24h change, logos | 5 min |
 | `/onchain/networks/solana/tokens/multi/{mints}` | Solana DEX liquidity and 24h volume for each mint (needs a key) | 10 min |
+| `/onchain/networks/solana/tokens/{mint}` | Name, logo, CoinGecko coin id and liquidity for any pasted mint | 10 min |
+| `/onchain/networks/solana/tokens/{mint}/pools` | The token's deepest Solana pool when it has no coin page | 1 h |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/day` | Daily USD closes for long-tail tokens | 6 h |
 
 Calls run server-side only (`src/lib/insights/coingecko.ts`); the key never
 reaches the browser. The analysis is pure and unit-tested
