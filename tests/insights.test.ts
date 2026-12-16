@@ -107,3 +107,35 @@ test("headline is written from the numbers and rows sort safest first", () => {
   assert.match(hl.body, /worst SOL payout lost −17%/);
   assert.match(hl.body, /USDC never moved more than 0\.2%/);
 });
+
+import { looksLikeDollar, ohlcvToDaily, pickTopPool } from "../src/lib/insights/onchain";
+
+test("pickTopPool chooses the deepest pool and strips the network prefix", () => {
+  const top = pickTopPool([
+    { id: "solana_A", attributes: { name: "X / SOL", reserve_in_usd: "155" } },
+    { id: "solana_B", attributes: { name: "X / USDC", reserve_in_usd: "223204.5" } },
+    { id: "solana_C", attributes: { name: "bad", reserve_in_usd: "not a number" } },
+  ])!;
+  assert.equal(top.address, "B");
+  assert.equal(top.name, "X / USDC");
+  assert.equal(pickTopPool([]), null);
+});
+
+test("ohlcvToDaily turns newest-first OHLCV into oldest-first daily closes", () => {
+  const d0 = Date.UTC(2026, 10, 1) / 1000;
+  const out = ohlcvToDaily([
+    [d0 + 86400, 1, 1, 1, 0.004, 10],
+    [d0, 1, 1, 1, 0.002, 10],
+    ["junk"],
+  ]);
+  assert.deepEqual(out, [
+    { t: d0 * 1000, price: 0.002 },
+    { t: (d0 + 86400) * 1000, price: 0.004 },
+  ]);
+});
+
+test("looksLikeDollar spots stablecoins and rejects volatile tokens", () => {
+  assert.equal(looksLikeDollar(series(Array(30).fill(1.0005))), true);
+  assert.equal(looksLikeDollar(series(Array.from({ length: 30 }, (_, i) => 1 + i / 10))), false);
+  assert.equal(looksLikeDollar(series([1, 1, 1])), false, "too little history");
+});

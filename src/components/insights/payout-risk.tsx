@@ -2,29 +2,36 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { Check, Code2, Copy, Droplets, FilePlus2, Share2, ShieldCheck, TrendingDown, Wallet } from "lucide-react";
+import { Check, Code2, Copy, Droplets, FilePlus2, Plus, Share2, ShieldCheck, TrendingDown, Wallet, X } from "lucide-react";
 import { Amount, Badge, EmptyState, Skeleton } from "../ui";
 import { payoutRange, type HorizonStats } from "@/lib/insights/analysis";
 import type { PayoutReport, TokenReport } from "@/lib/insights/report";
+import type { MintReport } from "@/lib/insights/token";
 import { compactUsd, date, headline, pct, share, tone, usd } from "@/lib/insights/format";
 
 const CG_URL = "https://www.coingecko.com?utm_source=pact&utm_medium=referral";
 const GT_URL = "https://www.geckoterminal.com/solana?utm_source=pact&utm_medium=referral";
 
-type Row = { token: TokenReport; h: HorizonStats };
+type Row = { token: TokenReport & { source?: MintReport["source"] }; h: HorizonStats };
+/** Range-chart scale is capped so one long-tail token can't flatten the rest. */
+const AXIS_MIN = -1;
+const AXIS_MAX = 2;
 
 export function PayoutRisk({
   report,
   initialDays,
   initialAmount,
   initialWallet,
+  initialMints = [],
 }: {
   report: PayoutReport;
   initialDays: number;
   initialAmount: number;
   initialWallet?: string;
+  initialMints?: string[];
 }) {
   const [days, setDays] = useState(initialDays);
+  const [added, setAdded] = useState<MintReport[]>([]);
   const [amountText, setAmountText] = useState(String(initialAmount));
   const [copied, setCopied] = useState(false);
   const [embed, setEmbed] = useState<string | null>(null);
@@ -33,23 +40,25 @@ export function PayoutRisk({
 
   const rows: Row[] = useMemo(
     () =>
-      report.tokens
+      [...report.tokens, ...added.filter((a) => !report.tokens.some((t) => t.mint === a.mint))]
         .map((token) => ({ token, h: token.horizons[days] }))
         .filter((r): r is Row => !!r.h)
         .sort((a, b) => b.h.p5 - a.h.p5),
-    [report, days],
+    [report, added, days],
   );
+  const tooShort = added.filter((a) => !a.horizons[days]);
   const unavailable = report.tokens.filter((t) => t.error);
-  const hl = headline(rows, days);
+  const hl = headline(rows.filter((r) => !r.token.source), days);
 
-  // Shared axis for the range chart, always including 0.
-  const lo = Math.min(0, ...rows.map((r) => r.h.p5));
-  const hi = Math.max(0, ...rows.map((r) => r.h.p95));
+  // Shared axis for the range chart, always including 0, capped at −100%…+200%.
+  const lo = Math.max(AXIS_MIN, Math.min(0, ...rows.map((r) => r.h.p5)));
+  const hi = Math.min(AXIS_MAX, Math.max(0, ...rows.map((r) => r.h.p95)));
   const span = hi - lo || 1;
-  const at = (v: number) => `${(((v - lo) / span) * 100).toFixed(2)}%`;
+  const at = (v: number) => `${((Math.min(hi, Math.max(lo, v)) - lo) / span * 100).toFixed(2)}%`;
 
+  const mintsParam = () => (added.length ? `&mint=${added.map((a) => a.mint).join(",")}` : "");
   const pageUrl = () =>
-    `${window.location.origin}/insights?days=${days}${amount ? `&amount=${Math.round(amount)}` : ""}`;
+    `${window.location.origin}/insights?days=${days}${amount ? `&amount=${Math.round(amount)}` : ""}${mintsParam()}`;
 
   return (
     <>
@@ -171,6 +180,12 @@ export function PayoutRisk({
             Each bar is the range of outcomes across every {days}-day window in the past year: worst 1 in 20 to best 1
             in 20, with the typical outcome marked. Sorted safest first.
           </p>
+          <AddToken
+            initialMints={initialMints}
+            added={added}
+            onAdd={(t) => setAdded((all) => [...all.filter((a) => a.mint !== t.mint), t].slice(-5))}
+            onRemove={(mint) => setAdded((all) => all.filter((a) => a.mint !== mint))}
+          />
         </div>
         <hr className="divider divider-flush" />
         <div className="table-wrap">
@@ -207,8 +222,21 @@ export function PayoutRisk({
                           <img src={token.image} alt="" className="token-logo" />
                         )}
                         <span>
-                          <strong>{token.symbol}</strong>
-                          <small>{token.kind === "stable" ? "Stablecoin" : token.name}</small>
+                          <strong>
+                            {token.symbol} {token.source && <Badge tone="accent">Added</Badge>}
+                          </strong>
+                          <small>
+                            {token.source ? (
+                              <a className="link" href={token.source.url} target="_blank" rel="noopener noreferrer"
+                                title={token.source.label}>
+                                {token.source.type === "pool" ? "Pool history" : "Coin history"}, {token.history?.days} days
+                              </a>
+                            ) : token.kind === "stable" ? (
+                              "Stablecoin"
+                            ) : (
+                              token.name
+                            )}
+                          </small>
                         </span>
                       </span>
                     </th>
@@ -247,7 +275,17 @@ export function PayoutRisk({
             </tbody>
           </table>
         </div>
+        {tooShort.length > 0 && (
+          <p className="attribution">
+            Not enough history for {days}-day windows:{" "}
+            {tooShort.map((t) => `${t.symbol} (${t.history?.days ?? 0} days)`).join(", ")}. Try a shorter project length.
+          </p>
+        )}
+        {(hi === AXIS_MAX || lo === AXIS_MIN) && (
+          <p className="attribution">Bars are capped at −100% and +200%; the figures in each row are exact.</p>
+        )}
         <Attribution />
+        {added.some((a) => a.source.type === "pool") && <Attribution onchain />}
       </section>
 
       <div className="split-even">
@@ -276,6 +314,102 @@ export function PayoutRisk({
 
       <Methodology report={report} days={days} unavailable={unavailable} />
     </>
+  );
+}
+
+/* ── Any Solana token (the long tail) ──────────────────────────────── */
+function AddToken({
+  initialMints,
+  added,
+  onAdd,
+  onRemove,
+}: {
+  initialMints: string[];
+  added: MintReport[];
+  onAdd: (t: MintReport) => void;
+  onRemove: (mint: string) => void;
+}) {
+  const [mint, setMint] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function analyse(target: string) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/insights/token?mint=${encodeURIComponent(target)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Couldn't analyse this token.");
+      onAdd(data as MintReport);
+      setMint("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't analyse this token.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Tokens from a shared link (?mint=…) are analysed once on load.
+  useEffect(() => {
+    // Loads external CoinGecko data for tokens named in the link.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    for (const m of initialMints) void analyse(m);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep the page link in step so the analysis can be shared.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (added.length) url.searchParams.set("mint", added.map((a) => a.mint).join(","));
+    else url.searchParams.delete("mint");
+    window.history.replaceState(null, "", url);
+  }, [added]);
+
+  return (
+    <div className="stack-sm">
+      <form
+        className="wallet-check"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (mint.trim()) void analyse(mint.trim());
+        }}
+      >
+        <label className="field grow">
+          <span className="sr-only">Solana token mint address</span>
+          <input
+            className="input mono"
+            placeholder="Add any Solana token: paste its mint address"
+            value={mint}
+            onChange={(e) => setMint(e.target.value)}
+            spellCheck={false}
+            autoComplete="off"
+            aria-invalid={!!error}
+          />
+        </label>
+        <button className="btn btn-secondary" type="submit" disabled={busy || !mint.trim()}>
+          <Plus size={15} /> {busy ? "Analysing…" : "Analyse"}
+        </button>
+      </form>
+      {error && (
+        <p role="alert" className="tiny text-danger">
+          {error}
+        </p>
+      )}
+      {added.length > 0 && (
+        <div className="cluster">
+          {added.map((a) => (
+            <button key={a.mint} className="badge badge-accent token-chip" onClick={() => onRemove(a.mint)}
+              aria-label={`Remove ${a.symbol}`}>
+              {a.symbol} <X size={12} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="field-help">
+        Works for long-tail tokens too: without a CoinGecko coin page, Pact uses the daily closes of the token&rsquo;s
+        deepest Solana pool.
+      </p>
+    </div>
   );
 }
 

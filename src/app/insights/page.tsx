@@ -28,9 +28,10 @@ export async function generateMetadata({
 export default async function InsightsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ days?: string; amount?: string; wallet?: string }>;
+  searchParams: Promise<{ days?: string; amount?: string; wallet?: string; mint?: string }>;
 }) {
-  const { days, amount, wallet } = await searchParams;
+  const { days, amount, wallet, mint } = await searchParams;
+  const initialMints = (mint ?? "").split(",").map((m) => m.trim()).filter((m) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)).slice(0, 5);
   const initialDays = HORIZONS.find((h) => String(h) === days) ?? 30;
   const initialAmount = Math.min(1_000_000, Math.max(1, Number(amount) || 3000));
   let report: PayoutReport | null = null;
@@ -47,6 +48,7 @@ export default async function InsightsPage({
           initialDays={initialDays}
           initialAmount={initialAmount}
           initialWallet={wallet?.slice(0, 64)}
+          initialMints={initialMints}
         />
       ) : (
         <section className="card">

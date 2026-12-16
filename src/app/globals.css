@@ -2300,3 +2300,13 @@ svg {
 .escrow-card .insight-title {
   font-size: var(--text-xl);
 }
+.token-chip {
+  cursor: pointer;
+  border: 0;
+}
+.token-chip::before {
+  display: none;
+}
+.token-chip:hover {
+  color: var(--color-text);
+}
