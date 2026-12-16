@@ -106,3 +106,10 @@ test("maps program errors to their IDL messages", () => {
   assert.equal(programErrorMessage(new Error("custom program error: 0x1770")), "Client and freelancer must be different wallets");
   assert.equal(programErrorMessage(new Error("unrelated")), null);
 });
+
+test("the Devnet genesis guard uses the full genesis hash", async () => {
+  const { DEVNET_GENESIS } = await import("../src/lib/chain");
+  // A truncated constant made every Devnet transaction fail the guard.
+  assert.equal(DEVNET_GENESIS, "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
+  assert.equal(DEVNET_GENESIS.length, 44);
+});

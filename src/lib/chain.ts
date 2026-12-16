@@ -30,7 +30,8 @@ import type { Pact } from "./idl/pact";
 export const AGREEMENT_SEED = Buffer.from("agreement");
 export const VAULT_SEED = Buffer.from("vault");
 export const MAX_MILESTONES = 8;
-const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
+// Full Devnet genesis hash (`solana genesis-hash -ud`).
+export const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 
 /* ── Types ───────────────────────────────────────────────────────────── */
 
