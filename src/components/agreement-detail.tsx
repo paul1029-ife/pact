@@ -29,6 +29,7 @@ import {
   solscanTx,
 } from "./ui";
 import { TxStatus, useToast, useTransaction } from "./tx";
+import { EscrowValue } from "./insights/escrow-value";
 import {
   approveRefund,
   cancelAgreement,
@@ -614,6 +615,13 @@ function Detail({ address }: { address: string }) {
         </div>
 
         <aside className="split-aside">
+          <EscrowValue
+            address={address}
+            mint={a.mint}
+            decimals={a.mintDecimals}
+            totalAmount={a.totalAmount}
+            vaultBalance={a.vaultBalance}
+          />
           <section className="card" aria-labelledby="parties-heading">
             <h2 id="parties-heading" className="card-title">
               Parties
